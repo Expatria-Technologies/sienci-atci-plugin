@@ -1,7 +1,11 @@
 #include "driver.h"
 
+#if defined(BOARD_FLEXIHAL2350) && !BOARD_FLEXI_HAL
+#undef BOARD_FLEXI_HAL
+#define BOARD_FLEXI_HAL 1
+#endif
 
-#if ATCI_ENABLE && (defined(BOARD_LONGBOARD32) || defined(BOARD_LONGBOARD32_EXT) || BOARD_FLEXI_HAL || BOARD_FLEXIHAL2350)
+#if ATCI_ENABLE && (defined(BOARD_LONGBOARD32) || defined(BOARD_LONGBOARD32_EXT) || BOARD_FLEXI_HAL )
 
 #include <stdio.h>
 #include <string.h>
