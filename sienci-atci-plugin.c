@@ -366,7 +366,11 @@ static void keepout_apply_travel_limits(float *target, float *current_position, 
     if (prev_apply_travel_limits)
         prev_apply_travel_limits(target, current_position, envelope);
 
-    if (!is_keepout_active())
+    /*
+       Probing passes no position, so there is no line to clip. A probe move into the
+       keepout is refused by travel_limits_check() instead.
+    */
+    if (!is_keepout_active() || current_position == NULL)
         return;
 
     float x0 = current_position[X_AXIS];
