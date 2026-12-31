@@ -359,11 +359,19 @@ static bool calculate_clipped_point(const float *start, const float *end, float 
 
 static void keepout_apply_travel_limits(float *target, float *current_position, work_envelope_t *envelope)
 {
-    if (!is_keepout_active()) {
-        if (prev_apply_travel_limits)
-            prev_apply_travel_limits(target, current_position, envelope);
+    /*
+       Machine limits first, for all axes: clipping at the keepout only changes X and Y.
+       The keepout goes last, as the machine limits can change the direction of the move.
+    */
+    if (prev_apply_travel_limits)
+        prev_apply_travel_limits(target, current_position, envelope);
+
+    /*
+       Probing passes no position, so there is no line to clip. A probe move into the
+       keepout is refused by travel_limits_check() instead.
+    */
+    if (!is_keepout_active() || current_position == NULL)
         return;
-    }
 
     float x0 = current_position[X_AXIS];
     float y0 = current_position[Y_AXIS];
@@ -418,11 +426,7 @@ static void keepout_apply_travel_limits(float *target, float *current_position, 
             }
             memcpy(target, current_position, sizeof(float) * N_AXIS);
         }
-        return;
     }
-
-    if (prev_apply_travel_limits)
-        prev_apply_travel_limits(target, current_position, envelope);
 }
 
 /* --- M960 handlers --- */
